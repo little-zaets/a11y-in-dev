@@ -74,19 +74,6 @@ Radio buttons without a `<fieldset>`/`<legend>` (or `role="radiogroup"` with `ar
 <label for="blue">Blue</label>
 ```
 
-```html
-<!-- ✅ Correct: grouped with fieldset and legend -->
-<fieldset>
-  <legend>Choose a color</legend>
-  <input type="radio" name="color" id="red">
-  <label for="red">Red</label>
-  <input type="radio" name="color" id="green">
-  <label for="green">Green</label>
-  <input type="radio" name="color" id="blue">
-  <label for="blue">Blue</label>
-</fieldset>
-```
-
 **Mismatched or missing `name` attributes**
 
 Native radio buttons that do not share the same `name` attribute are not treated as a group by the browser. Multiple selections become possible, breaking the single-selection contract.
@@ -104,17 +91,17 @@ Native radio buttons that do not share the same `name` attribute are not treated
 </fieldset>
 ```
 
+**Styled buttons without radio semantics**
+
+A visually styled single-select group built with plain `<button>` elements has no radio semantics. Assistive technologies announce each item as a button with no indication of mutual exclusivity, group membership, or checked state. Users have no way to know only one option can be selected or which one is currently active.
+
 ```html
-<!-- ✅ Correct: all share the same name -->
-<fieldset>
-  <legend>Pick a size</legend>
-  <input type="radio" name="size" id="small">
-  <label for="small">Small</label>
-  <input type="radio" name="size" id="medium">
-  <label for="medium">Medium</label>
-  <input type="radio" name="size" id="large">
-  <label for="large">Large</label>
-</fieldset>
+<!-- ❌ Announced as individual buttons — no group, no checked state -->
+<div class="radio-group">
+  <button class="option active" onclick="select(this)">Small</button>
+  <button class="option" onclick="select(this)">Medium</button>
+  <button class="option" onclick="select(this)">Large</button>
+</div>
 ```
 
 **Custom radio buttons without roving tabindex**
@@ -130,11 +117,3 @@ Custom radio buttons that all have `tabindex="0"` require the user to Tab throug
 </div>
 ```
 
-```html
-<!-- ✅ Correct: roving tabindex — only the active option is in the tab order -->
-<div role="radiogroup" aria-labelledby="groupLabel">
-  <div role="radio" tabindex="-1" aria-checked="false">Regular</div>
-  <div role="radio" tabindex="0" aria-checked="true">Deep dish</div>
-  <div role="radio" tabindex="-1" aria-checked="false">Thin crust</div>
-</div>
-```

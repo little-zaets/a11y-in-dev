@@ -17,6 +17,7 @@ This skill uses the following named paths. Defaults match the layout of this rep
 - `${ui.pageRoots}` — root(s) for page-level source files. Default: `src/pages/**`
 - `${docs.componentRules}` — directory containing component rule files (PascalCase `*.md`). Default: `documentation/components/`
 - `${docs.componentExamples}` — directory containing example files. Default: `documentation/components/Examples/`
+- `${docs.accessibilityStandards}` — WCAG 2.2 Level A/AA audit checklist. Default: `documentation/ACCESSIBILITY_STANDARDS.md`
 - `${docs.authoringGuide}` — the rule authoring guide. Default: `documentation/DOCUMENTATION_GUIDE.md`
 
 ## When this workflow applies
@@ -63,7 +64,7 @@ This step is preventive, not advisory: do not propose hand-rolled markup for a p
 
 ### Phase 1 — Identify and classify components
 
-Determine each component's semantic role based on its **rendered output**, not its filename or the task prompt alone.
+Determine each component's semantic role by using all available information — rendered code, filenames, and design metadata (when available). The determined role must be consistent with the element's function.
 
 #### Step 1 — Read the code
 
@@ -73,8 +74,10 @@ Before classifying, read the component file and any sub-components it imports. I
 - What ARIA roles/attributes are present (`role="dialog"`, `aria-expanded`, etc.)
 - What event handlers are attached and what they do (navigate, toggle state, submit, etc.)
 - What the rendered output structure looks like (a single interactive element? a container with multiple children?)
+- The component's filename and any naming patterns it contains (e.g., `SubmitButton` suggests a button, `NavLinks` suggests navigation links)
+- Design metadata, when available: Figma layer/component names, component properties/variants (e.g., `disabled: true`, `expanded: false`), descriptions, annotations, documentation links, and Code Connect mappings
 
-**Caution:** Component filenames may not reflect the actual ARIA pattern. Always verify by reading the code. For example, a file named `Carousel.jsx` that renders a static flex grid of cards is *not* an ARIA carousel — it has no rotation, no prev/next controls, and no `role="region"`. Classify based on rendered behavior, not the filename.
+**Consistency check:** All signals — rendered code, filenames, and design metadata — should agree on the semantic role. When they conflict (e.g., a file named `Carousel.jsx` that renders a static flex grid with no rotation controls), the classification must match the element's actual function. Note the conflict and classify accordingly.
 
 #### Step 2 — Classify into categories
 
@@ -188,9 +191,23 @@ After matching, produce a summary listing every classified constituent alongside
 Verify the component satisfies **every section** in each matching rule file, and the good/bad patterns in the sibling examples file:
 
 - **Overview** (correct usage/purpose, when to use/not use, contained components)
-- **Accessibility** (core rules, ARIA roles/states/properties, accessible name, keyboard interaction, screen reader expectations, color/contrast)
+- **Accessibility** (core rules, ARIA roles/states/properties, accessible name, keyboard interaction, screen reader expectations, color/contrast, moving/auto-updating content must be pausable/stoppable/hideable)
 - **Code Examples** — compare the implementation against the good and bad patterns in `documentation/components/Examples/{Component}.md`. Use those examples to evaluate the current implementation and to shape any proposed fix.
 - **Checklist** (markup, states, keyboard, visual)
+
+#### WCAG 2.2 A/AA validation pass
+
+After classifying the component in Phase 1 and reading every matching rule file and examples file in Phase 2, read `${docs.accessibilityStandards}` in full. Validate the post-change component against **every WCAG 2.2 Level A and Level AA success criterion listed in that file**.
+
+For each criterion, determine and record one status:
+
+- **Pass** — the criterion applies to the component and the implementation satisfies it.
+- **Fail** — the criterion applies to the component and the implementation violates it.
+- **Warning** — the criterion may apply, but required context cannot be determined from the code alone.
+- **Not applicable** — the criterion does not apply to the component's purpose, content, or interaction model.
+- **Requires runtime/manual test** — the criterion cannot be fully validated from static code review and needs browser, assistive technology, computed-style, keyboard, or product-flow verification.
+
+Findings from this pass must cite the exact WCAG criterion from `${docs.accessibilityStandards}`. When the criterion involves a widget pattern, also validate the relevant APG pattern and ARIA role/attribute requirements, including required owned elements, required context roles, valid states/properties, accessible name computation, and keyboard model. Do not claim full WCAG conformance or certification from static AI review alone; report any runtime/manual-test requirements explicitly.
 
 **Locate associated styles** before verifying styling-related rules. Check for:
 - A co-located stylesheet (e.g., `Button.module.css`, `Button.scss`)
@@ -246,4 +263,5 @@ When generating new component code, include:
 
 ## References
 
+- Accessibility standards: `${docs.accessibilityStandards}` (default `documentation/ACCESSIBILITY_STANDARDS.md`)
 - Rule authoring guide: `${docs.authoringGuide}` (default `documentation/DOCUMENTATION_GUIDE.md`)

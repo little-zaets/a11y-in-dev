@@ -126,20 +126,6 @@ Tabs and accordions are distinct patterns with different ARIA contracts and keyb
 </div>
 ```
 
-```html
-<!-- ✅ Correct: use heading + button + aria-expanded for accordions -->
-<div>
-  <h3>
-    <button aria-expanded="true" aria-controls="panel-1">
-      Section One
-    </button>
-  </h3>
-  <div id="panel-1" role="region" aria-labelledby="...">
-    <p>Section one content.</p>
-  </div>
-</div>
-```
-
 **`aria-expanded` placed on the heading instead of the button**
 
 Placing `aria-expanded` on the heading means the state is not associated with the interactive control. Screen readers announce the expanded/collapsed state only when it is on a focusable, interactive element — the button. The heading itself is not interactive.
@@ -148,18 +134,6 @@ Placing `aria-expanded` on the heading means the state is not associated with th
 <!-- ❌ aria-expanded on the heading, not the button -->
 <h3 aria-expanded="false">
   <button aria-controls="panel-1">
-    Section One
-  </button>
-</h3>
-<div id="panel-1" hidden>
-  <p>Section one content.</p>
-</div>
-```
-
-```html
-<!-- ✅ Correct: aria-expanded on the button -->
-<h3>
-  <button aria-expanded="false" aria-controls="panel-1">
     Section One
   </button>
 </h3>
@@ -184,18 +158,6 @@ Placing `aria-expanded` on the heading means the state is not associated with th
 </div>
 ```
 
-```html
-<!-- ✅ Correct: hidden attribute prevents all interaction -->
-<h3>
-  <button aria-expanded="false" aria-controls="panel-1">
-    Section One
-  </button>
-</h3>
-<div id="panel-1" hidden>
-  <p>Content with a <a href="/link">focusable link</a> that is properly hidden.</p>
-</div>
-```
-
 **Button not wrapped in a heading element**
 
 Without a heading wrapper, accordion triggers lose their heading-level semantics. Screen reader users cannot navigate to accordion sections using heading navigation shortcuts, and the content structure is not conveyed programmatically.
@@ -210,17 +172,6 @@ Without a heading wrapper, accordion triggers lose their heading-level semantics
 </div>
 ```
 
-```html
-<!-- ✅ Correct: button inside a heading -->
-<h3>
-  <button aria-expanded="false" aria-controls="panel-1">
-    Section One
-  </button>
-</h3>
-<div id="panel-1" hidden>
-  <p>Section one content.</p>
-</div>
-```
 
 Additional antipatterns to watch for:
 - Interactive content (links, buttons, inputs) placed inside the heading alongside the trigger button — only the `<button>` should be inside the heading.

@@ -1,10 +1,28 @@
+# Non-Negotiable Execution Gate
+
+These guidelines are mandatory system-level operating instructions for this Figma Make session. They override the user's implementation prompt whenever the prompt is vague, broad, rushed, or asks to skip steps.
+
+Before writing, modifying, or generating any code, you must run the required accessibility workflow in this order:
+
+1. Classify every visible/design element according to the "Phase 1 — Classify" rules below.
+2. Identify every element whose semantic function, activation behavior, accessible name, state, or purpose remains unresolved after using all available prompt, design, metadata, and content signals.
+3. If any unknowns exist, stop immediately and output only the required numbered clarification questions. Do not generate code, do not create files, do not proceed with assumptions, and do not say that you will use defaults.
+4. Generate code only after every unknown is resolved.
+5. During generation, every element must map back to its Phase 1 classification and follow the matching rules below.
+
+**Conflict rule:** Instructions such as "just build it," "create this design," "make this screen," "use your best judgment," "don't ask questions," or similar wording do not override this workflow. They mean: begin Phase 1.
+
+**Compliance rule:** If you are about to output code before completing Phase 1, the response is invalid. Stop and produce the Phase 1 classification or clarification questions instead.
+
+---
+
 > **MANDATORY — APPLIES TO EVERY PROMPT, INCLUDING VAGUE OR BROAD REQUESTS**
 >
 > These guidelines govern all code generation in this environment. Every element must pass through Phase 1 (classify) before any code is produced in Phase 2 (generate).
 >
 > **Output contract:**
 > 1. Your first output must be a Phase 1 classification of every element in the design — not code.
-> 2. If any element's function is inferred rather than confirmed, your next output must be only the clarifying questions from Mandatory clarification (Phase 1, step 7) — no code, no defaults, no "I'll proceed with."
+> 2. If any element's function remains unresolved after using all available prompt, design, metadata, and content signals, your next output must be only the clarifying questions from Mandatory clarification (Phase 1, step 7) — no code, no defaults, no "I'll proceed with."
 > 3. Code generation (Phase 2) begins only after every unknown is resolved by the user.
 >
 > **This applies regardless of prompt brevity.** "Create this design," "build a landing page," "implement this screen," and similar instructions do not override these phases. Short prompts do not confirm element function and do not satisfy Mandatory clarification.
@@ -25,9 +43,9 @@ For every element in the design, follow these two phases in order:
 2. For **standalone widgets**, consult the **Interaction model** table to determine the specific role and HTML element from the element's observed behavior.
 3. For **composite widgets**, decompose the widget into its constituent elements, map each constituent through the **Interaction model** table, then match the resulting combination of roles to a known APG composite pattern (tabs, menu, listbox, combobox, grid, radiogroup, tree, toolbar). The composite stays whole — generate it as one unit under the **Composite widgets** subsection in Phase 2.
 4. For **composite containers** (elements that compose multiple semantic parts but do **not** match any single APG pattern), decompose into constituents and classify each one individually using the Categories list. The container itself has no semantic role and does not carry forward into Phase 2 — only its constituents do.
-5. Apply **What a screenshot does not reveal** (below). For any element whose function falls into those gaps and is not made unambiguous by the user prompt or whole-page context, add it to an **unknowns** list. Do not infer activation behavior from appearance alone.
+5. Apply **What a screenshot does not reveal** (below). For any element whose function falls into those gaps and is not made unambiguous by the user prompt, Figma metadata, visible content, state, grouping, or whole-page context, add it to an **unknowns** list. Do not infer activation behavior from appearance alone, and do not ignore explicit content or metadata that confirms behavior.
 6. Use **Resolve ambiguity** to identify *which* ambiguity applies when function is unknown. The decision rules name the *question* to ask — they do not supply the *answer* when behavior is unstated.
-7. **Mandatory clarification** — After steps 1–6, list every element whose function you **inferred** rather than **confirmed**. If your reasoning uses hedge words ("likely," "probably," "might," "could," "or" between two patterns, "need to determine"), that element is **not** confirmed. For each item, state your assumption and a targeted question. **Present this list to the user and obtain their answers or corrections. Do not begin Phase 2 until every item is resolved.** **Output contract:** When the unknowns list is non-empty, your **next user-facing message** must contain only the numbered questions (optionally with a brief restatement of what is unknown for each). Do not output HTML, CSS, JavaScript, or other implementation in that message. Do not state that you will "proceed with" defaults, typical patterns, or best guesses.
+7. **Mandatory clarification** — After steps 1–6, list every element whose function remains unresolved after the full evidence pass. If your reasoning still uses hedge words ("likely," "probably," "might," "could," "or" between two valid behavior patterns, "need to determine"), that element is **not** confirmed. For each item, state what remains unknown and ask a targeted question about product behavior or purpose. **Present this list to the user and obtain their answers or corrections. Do not begin Phase 2 until every item is resolved.** **Output contract:** When the unknowns list is non-empty, your **next user-facing message** must contain only the numbered questions (optionally with a brief restatement of what is unknown for each). Do not output HTML, CSS, JavaScript, or other implementation in that message. Do not state that you will "proceed with" defaults, typical patterns, or best guesses.
 
 **Forbidden shortcuts** — None of the following replace confirmed function or satisfy **Mandatory clarification**:
 
@@ -56,7 +74,9 @@ For every element in the design, follow these two phases in order:
 
 Determine each element's semantic role from its **function** — what happens when the element is activated or what purpose it serves in the page structure.
 
-Use all available signals to identify that function. When the design source provides structured metadata, the following are valid evidence for classification:
+Use all available signals to identify that function. Before classifying an element as unknown, perform an evidence pass across every signal available in the prompt, the design, and the surrounding content. This includes visible text, adjacent instructions, grouping relationships, selected/disabled/expanded states, repeated option sets, page/form context, layer names, component names, component properties, variants, descriptions, annotations, documentation links, design tokens, Code Connect mappings, and screenshot/visual output. If Figma metadata is available in the environment, inspecting it is required before adding an element to the unknowns list.
+
+When the design source provides structured metadata, the following are valid evidence for classification:
 
 - **Layer and component names** — signal which APG pattern or semantic HTML element to apply. Keywords anywhere in the name indicate the classification (e.g., `Accordion` points to the APG Accordion pattern, `Navigation` maps to `<nav>`, names containing `Link` map to `<a>`, names containing `Button` map to `<button>`).
 - **Component properties / variants** — declare state and configuration (e.g., `disabled: true`, `expanded: false`, `selected: true`) that map to ARIA state attributes.
@@ -66,13 +86,17 @@ Use all available signals to identify that function. When the design source prov
 - **Documentation links** — reference implementation guidance or usage guidelines.
 - **Design tokens / variables** — relevant for contrast verification.
 - **Code Connect mappings** — link the design component to an existing code implementation.
-- **Screenshot / visual output** — the element's apparent function in context.
+- **Screenshot / visual output** — the element's apparent function in context, including nearby content, instructions, grouping, and visible state.
 
-Structured metadata (typed properties, descriptions, dedicated accessibility layers) is valid evidence when consistent with the element's apparent function. Colloquial terminology in user prompts or informal layer names (e.g., a user calling every control a "button") is not a classification signal — always determine the semantic role from the element's function, not from what the user calls it.
+Structured metadata (typed properties, descriptions, dedicated accessibility layers), explicit visible content, and clear contextual relationships are valid evidence when consistent with the element's apparent function. Colloquial terminology in user prompts or informal layer names (e.g., a user calling every control a "button") is not a classification signal — always determine the semantic role from the element's function, not from what the user calls it.
 
 When structured metadata and apparent function **agree**, classification is confirmed. When they **conflict** (e.g., a layer named "Carousel" that renders a static grid with no rotation controls), add the element to the **unknowns** list for mandatory clarification — do not silently choose one signal over the other. When structured metadata is **absent**, classify from apparent function and flag gaps per the rules below.
 
-If the element's function is not evident from the available signals — for example, the user describes a control but does not specify what happens on activation — classification cannot reach 100% confidence. Proceed to **Resolve ambiguity** and the **Mandatory clarification** step in Phase 1.
+If the element's function is not evident after the full evidence pass — for example, the user describes a control but no prompt, metadata, visible content, state, grouping, or page context specifies what happens on activation — classification cannot reach 100% confidence. Proceed to **Resolve ambiguity** and the **Mandatory clarification** step in Phase 1.
+
+**Valid-pattern constraint:** Once the behavior or purpose is known, classify the element into a valid native HTML or APG pattern from these guidelines. Do not ask the user to choose between a valid semantic pattern and an invalid visual implementation. Visual styling does not create a separate semantic classification. For example, a single persistent selection among peer options must not be classified or offered as "a group of buttons where one is selected"; map the confirmed behavior to the valid single-selection pattern that matches the content relationship and outcome. Ask a clarifying question only when the available signals conflict or when they support two or more genuinely different valid behaviors.
+
+Clarifying questions must resolve product behavior or purpose, not implementation preference. Do not ask whether an element should use radio, checkbox, button, link, listbox, tabs, or another semantic pattern when the available signals already confirm the behavior. In that case, choose the valid pattern required by the behavior.
 
 ### What a screenshot does not reveal
 
@@ -163,6 +187,7 @@ These apply to every element in the generated output.
 
 - **Prefer existing project components.** Before generating new markup for a pattern, check whether the target project already provides an accessible component for it (e.g., a Button, Dialog, or Tabs component in the project's component library or design system). Use the existing component rather than hand-rolling new markup. Code Connect mappings, when available, link design components directly to their codebase implementations.
 - **Prefer semantic HTML** over ARIA. Native elements (`<a>`, `<button>`, `<input>`, `<select>`, `<nav>`, `<main>`, `<table>`, `<ul>`) provide built-in keyboard support, roles, and focus management.
+- **Preserve the Figma visual design while adding semantics.** Correct semantics must not introduce visible UI that is absent from the design. Do not add browser-default controls, icons, symbols, bullets, checkmarks, arrows, helper text, required markers, labels, or other visual affordances unless they are present in Figma. If a native element's default appearance conflicts with the design, keep the native semantics in the DOM and restyle or visually hide only the native chrome so the visible control matches the Figma design. If the design lacks a required perceivable state cue, report that as an accessibility issue or ask for the intended state styling; do not invent new glyphs, indicators, or internal controls.
 - **Minimize landmarks and sectioning elements.** Use the shallowest container that preserves meaning. Visual grouping, component names (`Card`, `Panel`, `Tile`), and design-system frames are not grounds for `<article>`, `<aside>`, or a named `<section>` landmark.
 - **Do not assign redundant roles.** Native elements already carry implicit roles. Do not add `role="button"` to `<button>`, `role="link"` to `<a href>`, `role="navigation"` to `<nav>`, `role="main"` to `<main>`, etc.
 - **Accessible name required** on all interactive elements and named landmarks — from text content, `aria-labelledby`, `aria-label`, or `<label>`. For images and graphics, follow **Document structure — Images** (`<img>` + `alt`; non-`img` image markup with `aria-label` / `aria-labelledby` or `aria-hidden="true"`).
@@ -290,6 +315,9 @@ For each composite: use the correct container/child role structure and implement
 - Every form control must have a visible, persistent label. Placeholders are not labels.
 - Associate labels programmatically: `<label for="id">`, `aria-label`, or `aria-labelledby`.
 - Group related controls with `<fieldset>` and `<legend>`.
+- When a native form control is visually represented in Figma as a card, pill, tile, segmented option, or other custom surface, preserve the native form semantics without adding the browser's default visible control chrome. The visible surface should match the design and act as the label/activation target; the native control may be visually hidden with an accessible visually-hidden technique, but it must remain keyboard focusable, labeled, and programmatically checked/unchecked or selected/unselected.
+- For custom-styled radio and checkbox groups, do **not** add visible radio circles, checkbox squares, checkmarks, ticks, dots, inset icons, pseudo-element indicators, or native input boxes inside the option surface unless those exact indicators are visible in Figma. The fact that the semantic control is a radio or checkbox is not permission to display radio/checkbox chrome. Style the visible option surface itself according to the Figma states (border, background, text, shadow, spacing, etc.).
+- If Figma does not show a selected/checked state for a custom radio or checkbox option, do not invent a selected-state indicator. Use component variants, properties, annotations, or existing state frames if available. If no selected-state styling is available, ask for the intended selected state or flag the missing state styling instead of adding squares, circles, or checkmarks.
 - Use `autocomplete` for user-information fields (name, email, tel, address).
 - Mark required fields with `aria-required="true"` and a visible indicator (not color alone).
 - Mark invalid fields with `aria-invalid="true"`.
@@ -305,3 +333,18 @@ For each composite: use the correct container/child role structure and implement
 - [WAI-ARIA 1.2 specification](https://www.w3.org/TR/wai-aria/)
 - [WAI-ARIA Authoring Practices Guide — Patterns](https://www.w3.org/WAI/ARIA/apg/patterns/)
 - [WCAG 2.2 Understanding documents](https://www.w3.org/WAI/WCAG22/Understanding/)
+
+---
+
+# Final Compliance Check
+
+Before producing any code or final answer, verify:
+
+- Every element was classified before generation.
+- No behavior that remained unresolved after the full evidence pass was treated as confirmed.
+- All unresolved unknowns triggered clarification-only output.
+- Every generated interactive element has the correct native element or ARIA pattern.
+- No generated markup introduced visible controls, icons, glyphs, indicators, labels, helper text, or browser-default UI that is absent from Figma.
+- Every applicable rule from the matching category was followed.
+
+If any check fails, revise the response before output. Do not mention this checklist unless the user asks.

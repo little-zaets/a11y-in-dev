@@ -128,11 +128,6 @@ Placing a link, input, or another button inside a `<button>` produces invalid HT
 <div role="button" tabindex="5" onclick="doSomething()">
   Submit
 </div>
-
-<!-- ✅ Correct: participates in natural tab order -->
-<div role="button" tabindex="0">
-  Submit
-</div>
 ```
 
 **Link used for a button action**
@@ -181,11 +176,6 @@ The native `disabled` attribute removes the button from the tab order entirely. 
 <button type="button" disabled>
   Submit
 </button>
-
-<!-- ✅ Preferred: still focusable and discoverable -->
-<button type="button" aria-disabled="true">
-  Submit
-</button>
 ```
 
 **Using `aria-haspopup` for site navigation menus**
@@ -200,14 +190,5 @@ The native `disabled` attribute removes the button from the tab order entirely. 
 <ul role="menu">
   <li role="menuitem"><a href="/about">About</a></li>
   <li role="menuitem"><a href="/contact">Contact</a></li>
-</ul>
-
-<!-- ✅ Correct: disclosure pattern with a list of links -->
-<button aria-expanded="false">
-  Main Menu
-</button>
-<ul>
-  <li><a href="/about">About</a></li>
-  <li><a href="/contact">Contact</a></li>
 </ul>
 ```

@@ -57,12 +57,6 @@ A checkbox without a programmatically associated label forces screen reader user
 <span>I agree to the terms</span>
 ```
 
-```html
-<!-- ✅ Correct: label associated via for attribute -->
-<input type="checkbox" id="agree">
-<label for="agree">I agree to the terms</label>
-```
-
 **Interactive element nested inside a label**
 
 Placing a link or button inside a `<label>` creates overlapping click targets and confusing assistive technology behavior. Activating the label may inadvertently toggle the checkbox or follow the link, depending on the browser.
@@ -73,15 +67,6 @@ Placing a link or button inside a `<label>` creates overlapping click targets an
 <label for="tc-agree">
   I agree to the <a href="/terms">terms and conditions</a>
 </label>
-```
-
-```html
-<!-- ✅ Correct: link outside label, connected via aria-describedby -->
-<div id="hint-tc">
-  <a href="/terms">Read terms and conditions</a>
-</div>
-<input type="checkbox" id="tc-agree" aria-describedby="hint-tc">
-<label for="tc-agree">I agree to the terms and conditions</label>
 ```
 
 **Ungrouped related checkboxes**
@@ -98,15 +83,3 @@ Related checkboxes without a `<fieldset>` and `<legend>` (or `role="group"` with
 <label for="cookie">Cookie Monster</label>
 ```
 
-```html
-<!-- ✅ Correct: grouped with fieldset and legend -->
-<fieldset>
-  <legend>Choose your favorite Sesame Street characters:</legend>
-  <input type="checkbox" id="elmo">
-  <label for="elmo">Elmo</label>
-  <input type="checkbox" id="bigBird">
-  <label for="bigBird">Big Bird</label>
-  <input type="checkbox" id="cookie">
-  <label for="cookie">Cookie Monster</label>
-</fieldset>
-```

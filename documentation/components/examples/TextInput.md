@@ -73,12 +73,6 @@ Placeholder text disappears as soon as the user begins typing, leaving no visibl
 <input type="text" placeholder="Enter your email">
 ```
 
-```html
-<!-- ✅ Correct: visible label with placeholder as supplementary hint -->
-<label for="email">Email address</label>
-<input type="text" id="email" placeholder="e.g. user@example.com">
-```
-
 **Missing label association**
 
 A `<label>` element that is visually near the input but not programmatically associated (no `for` attribute, not wrapping the input) provides no benefit to assistive technology users.
@@ -86,12 +80,6 @@ A `<label>` element that is visually near the input but not programmatically ass
 ```html
 <!-- ❌ Label exists but is not associated with the input -->
 <label>Email address</label>
-<input type="text" id="email">
-```
-
-```html
-<!-- ✅ Correct: for attribute matches input id -->
-<label for="email">Email address</label>
 <input type="text" id="email">
 ```
 
@@ -106,12 +94,3 @@ An error message that is only visually positioned near the input but not program
 <span class="error">Please enter a valid phone number</span>
 ```
 
-```html
-<!-- ✅ Correct: error linked via aria-describedby -->
-<label for="phone">Phone number</label>
-<input type="tel"
-       id="phone"
-       aria-invalid="true"
-       aria-describedby="phone-error">
-<span class="error" id="phone-error">Please enter a valid phone number</span>
-```
