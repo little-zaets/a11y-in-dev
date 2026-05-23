@@ -2,18 +2,31 @@
 
 This guide defines how to author component documentation rule files in `documentation/components/`. Every file must follow the structure, sources, and content rules described below to ensure consistency and reliable agent enforcement.
 
-All rule files live directly in `documentation/components/` (PascalCase, e.g., `Button.md`, `AlertDialog.md`, `Tabs.md`). Code examples live in `documentation/components/Examples/`.
+All rule files live directly in `documentation/components/` (PascalCase, e.g., `Button.md`, `AlertDialog.md`, `Tabs.md`). Code examples live in `documentation/components/examples/`.
 
 **Canonical example:** `documentation/components/Button.md` — all new files must match its structure.
 
 ---
 
 
+## Hard Compliance Gate
+
+Before presenting any new or updated component documentation as complete, the agent must explicitly verify every item in the **Verification** section.
+
+If any verification item fails, the agent must not call the work complete. The agent must either:
+
+1. Fix the failure, or
+2. Report the failure as unresolved.
+
+Existing repository conventions do not override this guide. If existing files conflict with this guide, follow this guide and report the inconsistency.
+
+---
+
 Component rule files serve three distinct use cases. Each section of the file maps to one or more of these use cases:
 
 | Use case | When | Primary sections used |
 |----------|------|----------------------|
-| **Building** | Creating or modifying a component | Overview, Core Rules, ARIA Roles/States/Properties, Keyboard Interaction, Code Examples (`documentation/components/Examples/{Component}.md`) |
+| **Building** | Creating or modifying a component | Overview, Core Rules, ARIA Roles/States/Properties, Keyboard Interaction, Code Examples (`documentation/components/examples/{Component}.md`) |
 | **Reviewing** | Code review or self-check after implementation | Checklist (all four subsections) |
 | **Auditing** | Compliance evaluation against WCAG 2.2 | Checklist (via WCAG traceability references), cross-referenced with `documentation/ACCESSIBILITY_STANDARDS.md` |
 
@@ -60,7 +73,7 @@ Every component documentation file must follow this heading structure. Sections 
 #### {Context} (if composite — one per interaction context)
 ### Color and Contrast
 ### Code Examples
-(stub — references `documentation/components/Examples/{ComponentName}.md`)
+(stub — references `documentation/components/examples/{ComponentName}.md`)
 
 ## Checklist (required)
 ### Markup
@@ -224,10 +237,10 @@ For non-interactive components that receive no keyboard input, write "None" as t
 **In the rule file:** The `### Code Examples` subsection is a stub containing a single line that links to the examples file:
 
 ```
-Canonical good and bad HTML code examples for the {Component} component live in a separate file: [`../Examples/{Component}.md`](../Examples/{Component}.md).
+Canonical good and bad HTML code examples for the {Component} component live in a separate file: [`../examples/{Component}.md`](../examples/{Component}.md).
 ```
 
-**In the examples file (`documentation/components/Examples/{Component}.md`):**
+**In the examples file (`documentation/components/examples/{Component}.md`):**
 
 The examples file uses this structure:
 
@@ -244,6 +257,10 @@ Each Good Example has:
 1. A bold title (e.g., **Semantic HTML button (recommended)**)
 2. A prose description (1–3 sentences explaining the example and why it is correct)
 3. A fenced code block (```html)
+
+For interactive components, Good Examples must include enough markup and behavior to satisfy every applicable checklist item. Static markup-only examples are not valid Good Examples when the component requires JavaScript behavior for keyboard support, focus management, state synchronization, or modal/inert behavior.
+
+For modal dialogs, a Good Example must demonstrate initial focus, focus containment, Escape close behavior, background inertness or equivalent outside-interaction prevention, and focus return on close unless the native element shown provides that behavior.
 
 Each Bad Example has:
 1. A bold title that names the antipattern (e.g., **Button without keyboard support**)
@@ -433,7 +450,7 @@ The table below maps each ARIA APG pattern to its documentation filename, the AP
 
 ### Primary and fallback sources
 
-For every APG-mapped component, use the W3C ARIA APG pattern page as the primary source for the rule file and W3C ARIA APG example pages as the primary source for the examples file (`documentation/components/Examples/{Component}.md`).
+For every APG-mapped component, use the W3C ARIA APG pattern page as the primary source for the rule file and W3C ARIA APG example pages as the primary source for the examples file (`documentation/components/examples/{Component}.md`).
 
 Use magentaA11y only where a mapped source exists, primarily for code examples and supplementary guidance. When a component has no magentaA11y source file, do not add replacement guidance from assumption. Use APG, WAI-ARIA, WCAG Understanding Docs, WCAG Techniques, and HTML specification sections as needed, following the source anchoring and fallback citation rules below.
 
@@ -512,14 +529,14 @@ When two sources disagree about a rule (for example, magentaA11y recommends nati
 3. Consult the WAI-ARIA specification (`https://www.w3.org/TR/wai-aria/`) for normative role, state, and property definitions relevant to the component.
 4. Fetch the magentaA11y raw markdown (if available).
 5. Create the rule file in `documentation/components/{Component}.md` following the heading hierarchy.
-6. Create the sibling examples file in `documentation/components/Examples/{Component}.md` with good and bad code examples (see Code Examples authoring rules above).
+6. Create the sibling examples file in `documentation/components/examples/{Component}.md` with good and bad code examples (see Code Examples authoring rules above).
 7. Populate each section of the rule file according to the authoring rules above.
 8. **Verify the draft** (see Verification below).
 9. Present the draft to the user for review. **Do not generate component code until the documentation file is confirmed.**
 
 ### Verification
 
-After populating the rule file and examples file (steps 5–7) and before presenting to the user (step 9), verify each of the following. Flag any failures for the user to resolve. Verification is **report-only** — do not silently rewrite content to pass a check; surface the failure so the user can decide.
+After populating the rule file and examples file (steps 5–7) and before presenting to the user (step 9), verify each of the following. Verification failures block completion: fix the failure or report it as unresolved. Verification is **report-only** — do not silently rewrite content to pass a check; surface the failure so the user can decide.
 
 1. **Source trace.** For every bullet in **Core Rules**, **Role / Properties / States**, **Accessible Name**, **Keyboard Interaction**, and **Color and Contrast**, the agent must be able to point to the exact source paragraph, section, or table row the rule is derived from (APG pattern/examples page, WAI-ARIA definition, WCAG Understanding Doc, WCAG Technique, HTML specification, or magentaA11y section). Any rule that fails this trace must be removed or flagged — not "shored up" with new prose. This enforces **Content Rules → Grounding and fabrication rules**.
 2. **Source-strength wording check.** For new or substantially updated files, scan source-strength terms such as `must`, `should`, `recommended`, `prefer`, `always`, `never`, `optional`, and `may` outside Overview. Confirm each term matches the strength of the cited source or has explicit user approval as repository policy.
@@ -529,7 +546,7 @@ After populating the rule file and examples file (steps 5–7) and before presen
 6. **Type classification check.** Confirm the **Type** value in Overview matches the taxonomy in `Guidelines.md` (Classify elements — Categories). A component declared as **Composite widget** must appear in the APG Composite widgets list; a **Standalone widget** must appear in the Standalone widgets list; and so on. Misclassification is a hard fail — do not proceed to user review with an inconsistent Type.
 7. **Checklist–Accessibility alignment.** Every Checklist item must trace to a rule or requirement in the Accessibility section. Read the Checklist and confirm each item has a corresponding statement in Core Rules, ARIA Roles/States/Properties, Keyboard Interaction, Color and Contrast, or Accessible Name.
 8. **WCAG traceability in Checklist format.** Every Checklist item must have a bracketed WCAG criterion reference (e.g., `[2.4.7]`) in the format defined in the Checklist authoring rule. Items without a reference must be corrected.
-9. **Code example correctness.** Read the sibling examples file (`documentation/components/Examples/{Component}.md`). For each Good Example: confirm it would pass every applicable Checklist item. For each Bad Example: confirm it violates the specific rule cited in its description and contains only the bad snippet, with no corrected snippet or ✅ example beneath it. If an example fails this check, fix the example or flag it.
+9. **Code example correctness.** Read the sibling examples file (`documentation/components/examples/{Component}.md`). For each Good Example: confirm it would pass every applicable Checklist item. For each Bad Example: confirm it violates the specific rule cited in its description and contains only the bad snippet, with no corrected snippet or ✅ example beneath it. If an example fails this check, fix the example or flag it.
 10. **Example count.** Good Examples: 2–5. Bad Examples: 2–5. If the examples file exceeds these limits, identify which examples to cut or condense into single-sentence warnings.
 11. **Missing-source flag.** If the component has no magentaA11y source, confirm the "Note: magentaA11y source not available" warning is present at the top of the Accessibility section and that examples are derived from APG examples or fallback sources cited inline.
 12. **Fallback source references.** If any line cites a fallback source label (e.g., `[WCAG Technique H43]`), confirm the same label and URL appear in **Fallback Source References** at the end of the file. Confirm every fallback source listed is cited by at least one line.
