@@ -40,7 +40,7 @@ Subsections follow this order: **Core Rules** (summary) → **ARIA** (group and 
 - Visible Focus Indicator: When a radio button has focus, there must be a visible visual indicator such as an outline or border change.
 - Color Contrast: Radio button label text and the radio graphical indicator must meet contrast requirements.
 - Sufficient Target Size: Radio buttons must meet a minimum touch target size of 24x24px.
-- Prefer Semantic Markup: Use native `<input type="radio">` elements within a `<fieldset>` and `<legend>`. If custom elements are used, they must implement `role="radiogroup"`, `role="radio"`, `aria-checked`, roving `tabindex`, and proper keyboard handling.
+- Prefer Semantic Markup: Use native `<input type="radio">` elements within a `<fieldset>` and `<legend>`, or within a container with `role="radiogroup"` and an accessible name from `aria-label` or `aria-labelledby`. If custom elements are used, they must implement `role="radiogroup"`, `role="radio"`, `aria-checked`, roving `tabindex`, and proper keyboard handling.
 
 ### ARIA Roles, States, and Properties
 
